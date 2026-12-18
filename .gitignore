@@ -1,0 +1,15 @@
+# secrets: never commit these
+.env
+*.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# uploaded user files
+backend/uploads/
+
+# Node
+node_modules/
+frontend/dist/
