@@ -65,3 +65,23 @@ def chat(req: ChatRequest):
         {"configurable": {"thread_id": req.session_id}},
     )
     return {"answer": response["messages"][-1].content}
+
+
+@app.get("/sessions/{session_id}/messages")
+def get_messages(session_id: str):
+    agent = sessions.get(session_id)
+    if agent is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    # Ask the agent for its saved state for this thread
+    state = agent.get_state({"configurable": {"thread_id": session_id}})
+    history = state.values.get("messages", [])
+
+    result = []
+    for m in history:
+        if m.type == "human":
+            result.append({"role": "user", "content": m.content})
+        elif m.type == "ai" and not m.tool_calls:   # skip "I'll call the tool now" steps
+            result.append({"role": "ai", "content": m.content})
+        # tool messages (retrieved chunks) are skipped
+    return result
