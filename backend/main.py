@@ -3,6 +3,7 @@ import os
 import uuid
 from fastapi import FastAPI, File, UploadFile
 from fastapi import HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from agent import build_agent
 from ingest import build_vector_store, load_and_split
@@ -14,6 +15,15 @@ UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)  # create the folder if it doesn't exist
 
 app = FastAPI()
+
+origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/hello")
